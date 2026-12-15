@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Битва Героев: Кристалл Власти — Ultimate</title>
+<style>
+:root{--gold:#e4bd70;--panel:#101923e8;--line:#d8c18a66;--red:#b83d43;--blue:#6aa9cf}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#f5f0e5;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}canvas{display:block}
+#ui{position:fixed;inset:0;pointer-events:none}.panel{background:linear-gradient(145deg,#17232deF,#0a1119eF);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px #0008;padding:9px 11px;backdrop-filter:blur(8px)}
+#top{position:absolute;top:env(safe-area-inset-top,8px);left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#heroPanel{width:min(245px,56vw)}.small{font-size:11px;color:#d9d4c8}.bar{height:8px;background:#303840;border-radius:8px;overflow:hidden;margin:4px 0 6px}.fill{height:100%;transition:width .15s}.hp{background:linear-gradient(90deg,#7c2028,#e95b56)}.mana{background:linear-gradient(90deg,#285e9a,#62c3ed)}.xp{background:linear-gradient(90deg,#9d762b,#f2d47c)}
+#questPanel{max-width:min(230px,42vw);text-align:right;font-size:12px}#questTitle{color:var(--gold);font-weight:800;letter-spacing:.06em}
+#topBtns{position:absolute;top:85px;right:10px;display:flex;gap:6px;pointer-events:auto}.mini{background:#121d28df;border:1px solid #d6bd8066;color:#f8e9c5;border-radius:9px;padding:7px 9px;font-size:11px}
+#bottom{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:end;justify-content:space-between}
+#joy{width:128px;height:128px;border-radius:50%;border:2px solid #d9e3ed77;background:#dce7f01c;position:relative;pointer-events:auto;box-shadow:inset 0 0 22px #fff1}
+#nub{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:#dce7e899;border:2px solid #fff;box-shadow:0 2px 10px #0008}
+#actions{display:grid;grid-template-columns:repeat(3,60px);gap:7px;pointer-events:auto}
+.act{width:60px;height:60px;border-radius:50%;border:1px solid #e8d6a8aa;background:linear-gradient(145deg,#34485aee,#101b28ee);color:#fff;font-size:10px;font-weight:800;box-shadow:0 4px 14px #0009;touch-action:none}
+.act.main{background:linear-gradient(145deg,#a43a36,#4d171b)}.act.skill{background:linear-gradient(145deg,#386d9b,#172e4d)}.act:active{filter:brightness(1.5);transform:scale(.96)}
+#toast{position:absolute;top:23%;left:50%;transform:translateX(-50%);background:#101923ed;border:1px solid var(--gold);border-radius:10px;padding:9px 16px;font-size:13px;text-align:center;opacity:0;transition:opacity .25s;max-width:85vw}
+#centerMsg{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-size:clamp(20px,5vw,36px);font-weight:900;color:#f7d88d;text-shadow:0 3px 14px #000;display:none;text-align:center}
+#modal{position:absolute;inset:0;background:#03080dcc;display:none;align-items:center;justify-content:center;pointer-events:auto;padding:16px}
+#modalCard{width:min(520px,96vw);max-height:85vh;overflow:auto;background:linear-gradient(150deg,#1d2b37,#0b121a);border:1px solid var(--gold);border-radius:16px;padding:18px;box-shadow:0 15px 50px #000}
+#modalCard h2{margin:0 0 8px;color:var(--gold);font-size:21px}#modalCard p{color:#d5d9dc;font-size:13px;line-height:1.45}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.item{border:1px solid #d6bd8055;border-radius:10px;padding:10px;background:#ffffff09;font-size:12px}.item b{color:#f0d28e}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}
+.actionBtn{background:#8c602c;border:1px solid #f1d89c;color:white;border-radius:9px;padding:9px 12px;font-weight:700;font-size:12px}
+#minimap{position:absolute;right:12px;top:135px;width:106px;height:106px;border:1px solid #d9c18a88;border-radius:50%;background:#111c20bb;overflow:hidden}
+#mapdot{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;transform:translate(-50%,-50%)}
+#location{position:absolute;left:50%;top:11px;transform:translateX(-50%);font-size:10px;color:#f0dba9;text-shadow:0 2px 5px #000;white-space:nowrap}
+#bossbar{position:absolute;top:65px;left:50%;transform:translateX(-50%);width:min(320px,70vw);display:none;text-align:center;font-size:11px;color:#ffe1b0}
+#bossbar .bar{height:10px}
+@media(min-width:850px){#joy{width:145px;height:145px}#nub{left:43px;top:43px}#actions{grid-template-columns:repeat(3,68px)}.act{width:68px;height:68px}}
+</style></head><body>
+<div id="ui">
+ <div id="top">
+  <div class="panel" id="heroPanel"><b>⚔ СЕРЕБРЯНЫЙ РЫЦАРЬ</b> <span class="small" id="levelLabel">УР. 1</span>
+   <div class="small">Здоровье <span id="hpText">120</span>/<span id="hpMax">120</span></div><div class="bar"><div class="fill hp" id="hpBar" style="width:100%"></div></div>
+   <div class="small">Энергия <span id="mpText">60</span>/<span id="mpMax">60</span></div><div class="bar"><div class="fill mana" id="mpBar" style="width:100%"></div></div>
+   <div class="small">Опыт <span id="xpText">0</span>/<span id="xpNeed">100</span></div><div class="bar"><div class="fill xp" id="xpBar" style="width:0%"></div></div>
+  </div>
+  <div class="panel" id="questPanel"><div id="questTitle">ГЛАВА I · ЗАБЫТОЕ КОРОЛЕВСТВО</div><div id="questText">Найдите следы у старых руин</div><div class="small" id="goldText">Золото: 0</div></div>
+ </div>
+ <div id="topBtns"><button class="mini" id="invBtn">🎒 Сумка</button><button class="mini" id="charBtn">🛡 Герой</button><button class="mini" id="menuBtn">Ⅱ Меню</button></div>
+ <div id="minimap"><div id="mapdot"></div></div><div id="location">ЗЕЛЁНЫЕ ПРЕДЕЛЫ</div>
+ <div id="bossbar"><b id="bossName">СТРАЖ РУИН</b><div class="bar"><div class="fill hp" id="bossHp" style="width:100%"></div></div></div>
+ <div id="toast"></div><div id="centerMsg"></div>
+ <div id="bottom"><div id="joy"><div id="nub"></div></div><div id="actions">
+  <button class="act skill" id="potion">ЗЕЛЬЕ</button><button class="act main" id="attack">МЕЧ</button><button class="act" id="block">ЩИТ</button>
+  <button class="act" id="dodge">РЫВОК</button><button class="act skill" id="spin">ВИХРЬ</button><button class="act skill" id="nova">ВОЛНА</button>
+ </div></div>
+ <div id="modal"><div id="modalCard"></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9caeaa);scene.fog=new THREE.Fog(0x9caeaa,48,145);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,350);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x35402f,1.25));const sun=new THREE.DirectionalLight(0xffe6c6,2.05);sun.position.set(-35,55,24);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const M={grass:mat(0x536d4c),grass2:mat(0x627b55),soil:mat(0x6a5942),stone:mat(0x777e7d),rock:mat(0x535c5c),silver:mat(0xb9c7d2,.28,.78),dark:mat(0x303d48,.55,.5),red:mat(0x861d27),gold:mat(0xc69b48,.35,.65),wood:mat(0x59402b),leaf:mat(0x294a35),leaf2:mat(0x3e613b),bone:mat(0xb5ad9b),orc:mat(0x567c45),boss:mat(0x4c2631),crystal:mat(0x42c8e8,.18,.4)};
+function mesh(parent,geo,material,x,y,z){let o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+// Lightweight combat VFX: short-lived sparks, impact flashes and expanding ground rings.
+const effects=[];
+function burst(pos,color=0xffc45b,count=9,power=2.8){
+ const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity:1});
+ for(let i=0;i<count;i++){
+  const dot=new THREE.Mesh(new THREE.IcosahedronGeometry(.055+Math.random()*.045,0),material.clone());
+  dot.position.copy(pos);dot.position.y+=.65+Math.random()*.8;scene.add(dot);
+  const a=Math.random()*Math.PI*2,up=.35+Math.random()*1.25,spd=.7+Math.random()*power;
+  effects.push({o:dot,v:new THREE.Vector3(Math.cos(a)*spd,up,Math.sin(a)*spd),life:.35+Math.random()*.35,max:.7});
+ }
+ const flash=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8}));
+ flash.position.copy(pos);flash.position.y+=.9;scene.add(flash);effects.push({o:flash,v:new THREE.Vector3(0,.35,0),life:.22,max:.22,flash:true});
+}
+function updateEffects(dt){
+ for(let i=effects.length-1;i>=0;i--){
+  const f=effects[i];f.life-=dt;f.o.position.addScaledVector(f.v,dt);f.v.y-=3.8*dt;
+  const k=Math.max(0,f.life/f.max);f.o.material.opacity=k;
+  if(f.flash)f.o.scale.setScalar(1+(1-k)*2.8);
+  if(f.life<=0){scene.remove(f.o);f.o.geometry.dispose();f.o.material.dispose();effects.splice(i,1)}
+ }
+}
+const ground=mesh(scene,new THREE.PlaneGeometry(260,260),M.grass,0,-.08,0);ground.rotation.x=-Math.PI/2;
+const patches=new THREE.Group();scene.add(patches);for(let i=0;i<90;i++){let x=(Math.random()-.5)*245,z=(Math.random()-.5)*245;let p=mesh(patches,new THREE.CircleGeometry(1+Math.random()*2,7),i%2?M.grass2:M.soil,x,-.035,z);p.rotation.x=-Math.PI/2;p.scale.set(1+Math.random(),.6+Math.random(),1)}
+// zones, roads, forest and rocks
+function tree(x,z,s=1){let g=new THREE.Group();scene.add(g);mesh(g,new THREE.CylinderGeometry(.2*s,.34*s,2.2*s,7),M.wood,0,1.1*s,0);for(let j=0;j<3;j++){let c=mesh(g,new THREE.ConeGeometry(1.35*s-j*.18,2.3*s,7),j===1?M.leaf2:M.leaf,0,(2.3+j*.65)*s,0);c.rotation.y=j*.6}g.position.set(x,0,z)}
+for(let i=0;i<155;i++){let a=Math.random()*Math.PI*2,r=14+Math.random()*105,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<10&&Math.abs(z)<12)continue;tree(x,z,.75+Math.random()*.55)}
+for(let i=0;i<65;i++){let x=(Math.random()-.5)*220,z=(Math.random()-.5)*220;if(Math.hypot(x,z)<13)continue;let r=mesh(scene,new THREE.DodecahedronGeometry(.5+Math.random()*1.1,0),M.rock,x,.3,z);r.scale.y=.5;r.rotation.set(Math.random(),Math.random(),Math.random())}
+function path(x1,z1,x2,z2,w){let dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),o=mesh(scene,new THREE.PlaneGeometry(w,len),M.soil,(x1+x2)/2,-.025,(z1+z2)/2);o.rotation.x=-Math.PI/2;o.rotation.z=-Math.atan2(dx,dz)}
+path(0,4,0,-55,5);path(0,-55,35,-80,4);
+// village
+const village=new THREE.Group();scene.add(village);village.position.set(-27,0,8);
+function house(x,z){let g=new THREE.Group();village.add(g);mesh(g,new THREE.BoxGeometry(7,4.2,6),mat(0x8c795d),x,2.1,z);let roof=mesh(g,new THREE.ConeGeometry(5.2,3.4,4),mat(0x4a3430),x,5.6,z);roof.rotation.y=Math.PI/4;mesh(g,new THREE.BoxGeometry(1.2,2.2,.15),M.wood,x,1.1,z-3.05)}
+house(-7,-3);house(5,-5);house(1,8);
+const npcGroup=new THREE.Group();village.add(npcGroup);function npc(x,z,color){let g=new THREE.Group();npcGroup.add(g);mesh(g,new THREE.CapsuleGeometry(.35,.8,4,8),mat(color),0,.9,0);mesh(g,new THREE.SphereGeometry(.28,10,8),mat(0xd4b99a),0,1.7,0);g.position.set(x,0,z);return g}npc(-1,1,0x547c91);npc(9,3,0x8a6743);
+// ancient ruins and dungeon portal
+const ruins=new THREE.Group();scene.add(ruins);ruins.position.set(0,0,-65);
+function b(g,x,y,z,sx,sy,sz,m){mesh(g,new THREE.BoxGeometry(sx,sy,sz),m,x,y,z)}
+b(ruins,0,2,0,22,4,2,M.rock);b(ruins,-10,6,0,3,12,3,M.stone);b(ruins,10,6,0,3,12,3,M.stone);b(ruins,0,1,-7,22,2,2,M.stone);
+for(let x of [-10,10]){let roof=mesh(ruins,new THREE.ConeGeometry(2.5,3.2,4),M.dark,x,13,0);roof.rotation.y=Math.PI/4}
+const portal=mesh(ruins,new THREE.TorusGeometry(3,0.28,12,48),M.crystal,0,4,-1);portal.rotation.y=0;const portalCore=mesh(ruins,new THREE.CircleGeometry(2.65,32),new THREE.MeshBasicMaterial({color:0x123b61,transparent:true,opacity:.8,side:THREE.DoubleSide}),0,4,-1.2);portalCore.rotation.y=0;
+// hero
+const hero=new THREE.Group();scene.add(hero);hero.position.set(0,0,0);
+mesh(hero,new THREE.CylinderGeometry(.48,.58,1.15,10),M.silver,0,1.25,0);mesh(hero,new THREE.SphereGeometry(.34,14,12),M.silver,0,2.05,0);
+let helm=mesh(hero,new THREE.ConeGeometry(.38,.62,6),M.silver,0,2.48,0);
+mesh(hero,new THREE.BoxGeometry(.48,.12,.12),M.dark,0,2.08,-.29);
+mesh(hero,new THREE.BoxGeometry(.34,.055,.08),M.crystal,0,2.08,-.36);
+mesh(hero,new THREE.ConeGeometry(.09,.48,6),M.gold,0,2.86,0);
+for(const side of [-1,1])mesh(hero,new THREE.BoxGeometry(.09,.32,.11),M.gold,side*.25,2.35,0);
+mesh(hero,new THREE.BoxGeometry(.85,1.35,.13),M.red,0,1.28,.48);
+mesh(hero,new THREE.BoxGeometry(.72,.86,.22),M.silver,0,1.38,-.13);
+mesh(hero,new THREE.BoxGeometry(.76,.13,.25),M.gold,0,.91,-.12);
+for(const side of [-1,1]){
+ const pauldron=mesh(hero,new THREE.SphereGeometry(.29,10,8),M.silver,side*.53,1.78,0);
+ pauldron.scale.set(1,.72,1.05);
+ mesh(hero,new THREE.BoxGeometry(.28,.22,.24),M.gold,side*.52,1.58,-.02);
+ mesh(hero,new THREE.SphereGeometry(.22,8,7),M.silver,side*.24,.42,0);
+}
+mesh(hero,new THREE.BoxGeometry(.58,.88,.17),M.gold,-.65,1.28,0);
+mesh(hero,new THREE.BoxGeometry(.4,.63,.055),M.red,-.65,1.28,-.105);
+mesh(hero,new THREE.OctahedronGeometry(.16,0),M.crystal,-.65,1.3,-.15);
+let sword=mesh(hero,new THREE.BoxGeometry(.13,1.18,.12),M.silver,.66,1.32,0);mesh(hero,new THREE.BoxGeometry(.42,.12,.2),M.gold,.66,.95,0);
+// Heraldic crystal crest on the breastplate
+const crest=mesh(hero,new THREE.OctahedronGeometry(.13,0),M.crystal,0,1.48,-.365);
+crest.rotation.z=Math.PI/4;
+mesh(hero,new THREE.BoxGeometry(.42,.055,.045),M.gold,0,1.29,-.39);
+// Articulated armour rig: moving arms, legs and a layered red cape
+const heroRig={arms:[],legs:[]};
+for(const side of [-1,1]){
+ const arm=new THREE.Group();arm.position.set(side*.48,1.72,0);hero.add(arm);
+ mesh(arm,new THREE.CapsuleGeometry(.16,.55,4,8),M.silver,0,-.28,0);
+ mesh(arm,new THREE.SphereGeometry(.19,10,8),M.gold,0,-.58,0);
+ heroRig.arms.push(arm);
+ const leg=new THREE.Group();leg.position.set(side*.23,.78,0);hero.add(leg);
+ mesh(leg,new THREE.CapsuleGeometry(.19,.62,4,8),M.silver,0,-.28,0);
+ mesh(leg,new THREE.BoxGeometry(.34,.18,.48),M.dark,0,-.58,.12);
+ heroRig.legs.push(leg);
+}
+const capeTail=mesh(hero,new THREE.ConeGeometry(.48,1.55,5),M.red,0,.42,.55);capeTail.rotation.x=Math.PI;
+let attackAnim=0;
+
+mesh(hero,new THREE.RingGeometry(.58,.68,32),new THREE.MeshBasicMaterial({color:0xe6d18b,side:THREE.DoubleSide}),0,.035,0).rotation.x=-Math.PI/2;
+// enemies and loot
+const enemies=[];const loot=[];let boss=null;
+function enemy(x,z,type='skeleton'){let g=new THREE.Group();scene.add(g);let bodyMat=type==='orc'?M.orc:type==='boss'?M.boss:M.bone;let scale=type==='boss'?1.9:type==='orc'?1.25:1;mesh(g,new THREE.CapsuleGeometry(.34*scale,.82*scale,4,8),bodyMat,0,.98*scale,0);mesh(g,new THREE.SphereGeometry(.31*scale,10,9),bodyMat,0,1.78*scale,0);
+if(type==='skeleton'){
+ for(let rib=0;rib<3;rib++){
+  const r=mesh(g,new THREE.TorusGeometry(.27*scale,.035*scale,5,12,Math.PI),M.bone,0,(1.25+rib*.2)*scale,-.04*scale);
+  r.rotation.z=Math.PI;
+ }
+ mesh(g,new THREE.BoxGeometry(.13*scale,.58*scale,.12*scale),M.gold,0,1.28*scale,-.2*scale);
+}else{
+ for(const side of [-1,1]){
+  const shoulder=mesh(g,new THREE.SphereGeometry(.27*scale,8,7),type==='boss'?M.gold:M.orc,side*.48*scale,1.55*scale,0);
+  shoulder.scale.set(1,.75,1);
+  if(type==='orc'){
+   const tusk=mesh(g,new THREE.ConeGeometry(.075*scale,.32*scale,7),M.bone,side*.17*scale,1.55*scale,-.29*scale);
+   tusk.rotation.x=Math.PI;
+  }else{
+   const horn=mesh(g,new THREE.ConeGeometry(.13*scale,.55*scale,7),M.gold,side*.28*scale,2.15*scale,0);
+   horn.rotation.z=side*-.55;
+  }
+ }
+}
+let eyes=mat(0xff3322,.2);for(let ex of [-.12,.12])mesh(g,new THREE.SphereGeometry(.05*scale,6,6),eyes,ex,1.8*scale,-.27*scale);mesh(g,new THREE.BoxGeometry(.12,.95,.12),M.dark,.48*scale,1.15*scale,0);
+const weaponLen=(type==='boss'?1.65:type==='orc'?1.15:.82)*scale;
+mesh(g,new THREE.BoxGeometry(.12*scale,weaponLen,.16*scale),type==='boss'?M.gold:M.silver,.57*scale,1.2*scale,-.12*scale);
+mesh(g,new THREE.BoxGeometry(.3*scale,.12*scale,.2*scale),M.wood,.57*scale,.75*scale,-.12*scale);
+const rig={arms:[],legs:[],phase:Math.random()*6};
+for(const side of [-1,1]){
+ const arm=new THREE.Group();arm.position.set(side*.43*scale,1.55*scale,0);g.add(arm);
+ mesh(arm,new THREE.CapsuleGeometry(.13*scale,.52*scale,4,7),bodyMat,0,-.25*scale,0);rig.arms.push(arm);
+ const leg=new THREE.Group();leg.position.set(side*.2*scale,.62*scale,0);g.add(leg);
+ mesh(leg,new THREE.CapsuleGeometry(.15*scale,.5*scale,4,7),M.dark,0,-.24*scale,0);rig.legs.push(leg);
+}
+g.position.set(x,0,z);let e={g,type,hp:type==='boss'?950:type==='orc'?115:58,max:type==='boss'?950:type==='orc'?115:58,speed:type==='boss'?1.6:type==='orc'?1.35:1.8,cd:Math.random(),windup:0,alive:true,hit:0,rig};enemies.push(e);if(type==='boss')boss=e;return e}
+for(let i=0;i<23;i++){let a=Math.random()*Math.PI*2,r=17+Math.random()*60;enemy(Math.cos(a)*r,Math.sin(a)*r,i%5===0?'orc':'skeleton')}
+for(let i=0;i<8;i++)enemy(28+Math.random()*23,-60+Math.random()*20,i%3?'skeleton':'orc');
+function drop(x,z,type){let g=new THREE.Group();scene.add(g);let color=type==='potion'?0xe14b54:type==='gold'?0xf0c65e:type==='crystal'?0x4eddf4:0x9bb7ce;let o=mesh(g,new THREE.OctahedronGeometry(.38),mat(color,.25,.5),0,.6,0);g.position.set(x,0,z);loot.push({g,type,alive:true});}
+const state={hp:120,maxHp:120,mp:60,maxMp:60,xp:0,need:100,level:1,gold:0,kills:0,potions:3,attack:24,def:0,weapon:'Ржавый клинок',armor:'Кольчуга стража',quests:0,dungeonStage:0,zone:'ЗЕЛЁНЫЕ ПРЕДЕЛЫ',inventory:[]};
+let block=false,dodge=0,attackCD=0,spinCD=0,novaCD=0,invuln=0,comboStep=0,comboWindow=0,comboAnim=0,moveX=0,moveZ=0,lastDir=new THREE.Vector3(0,0,-1),gamePaused=false,modalOpen=false,worldTime=0;
+function save(){try{localStorage.setItem('crystalpower_ultimate_save',JSON.stringify({state,hero:{x:hero.position.x,z:hero.position.z},enemies:enemies.filter(e=>e.alive).map(e=>({x:e.g.position.x,z:e.g.position.z,type:e.type,hp:e.hp}))}))}catch(e){}}
+function load(){try{let s=JSON.parse(localStorage.getItem('crystalpower_ultimate_save'));if(!s)return;Object.assign(state,s.state||{});if(s.hero)hero.position.set(s.hero.x,0,s.hero.z);if(s.enemies){enemies.forEach(e=>scene.remove(e.g));enemies.length=0;s.enemies.forEach(e=>{let n=enemy(e.x,e.z,e.type);n.hp=e.hp})}}catch(e){}}
+function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity=0,1900)}
+function hud(){ $('hpText').textContent=Math.ceil(state.hp);$('hpMax').textContent=state.maxHp;$('hpBar').style.width=100*state.hp/state.maxHp+'%';$('mpText').textContent=Math.floor(state.mp);$('mpMax').textContent=state.maxMp;$('mpBar').style.width=100*state.mp/state.maxMp+'%';$('xpText').textContent=state.xp;$('xpNeed').textContent=state.need;$('xpBar').style.width=100*state.xp/state.need+'%';$('levelLabel').textContent='УР. '+state.level;$('goldText').textContent='Золото: '+state.gold;$('questText').textContent=state.iceStage>=4?'Ледяной дракон повержен':state.iceStage>0?'Победите Ледяного Дракона: этап '+state.iceStage+'/3':state.kills<8?'Победите врагов в лесу: '+state.kills+'/8':state.quests===2?(state.dungeonStage>=4?'Глава II завершена — идите к ледяным вратам':'Войдите в портал у древних руин'):(state.quests?'Врата подземелья открыты':'Доберитесь до древних руин на севере');}
+function gainXP(n){state.xp+=n;while(state.xp>=state.need){state.xp-=state.need;state.level++;state.need=Math.floor(state.need*1.35);state.maxHp+=12;state.hp=state.maxHp;state.maxMp+=5;state.mp=state.maxMp;state.attack+=3;toast('Новый уровень! '+state.level+' · сила и здоровье увеличены')}hud();save()}
+function removeEnemy(e){if(!e.alive)return;e.alive=false;scene.remove(e.g);state.kills++;let gold=8+Math.floor(Math.random()*15);state.gold+=gold;drop(e.g.position.x,e.g.position.z,Math.random()<.25?'potion':Math.random()<.35?'crystal':'gold');gainXP(e.type==='boss'?500:e.type==='orc'?55:35);toast('Враг повержен · +'+gold+' золота');if(e.type==='boss'){state.quests=2;toast('Страж руин побеждён! Кристалл найден.')}hud()}
+function hurtEnemy(e,d){if(!e.alive)return;e.hp-=d;e.hit=.22;burst(e.g.position,e.type==='boss'?0x62eaff:e.type==='orc'?0xff8a42:0xffdf9a,e.type==='boss'?15:9,e.type==='boss'?3.8:2.6);if(e.hp<=0)removeEnemy(e);if(e.type==='boss')$('bossHp').style.width=100*Math.max(0,e.hp)/e.max+'%'}
+function targets(range,angle=true){return enemies.filter(e=>e.alive).map(e=>({e,v:new THREE.Vector3().subVectors(e.g.position,hero.position)})).filter(o=>o.v.length()<range&&(!angle||o.v.clone().normalize().dot(lastDir)>.0)).sort((a,b)=>a.v.length()-b.v.length())}
+function attack(){
+ if(gamePaused||attackCD>0)return;
+ comboStep=comboWindow>0?(comboStep%3)+1:1;comboWindow=.82;comboAnim=.34;attackCD=.28;
+ const damage=state.attack*[1,1.18,1.48][comboStep-1],t=targets(comboStep===3?4.1:3.6);
+ const colors=[0xe9f7ff,0x9bdcff,0xffd27a];
+ const slash=mesh(scene,new THREE.TorusGeometry(comboStep===3?1.35:1.05,.05,5,24),
+  new THREE.MeshBasicMaterial({color:colors[comboStep-1],transparent:true,opacity:.9}),
+  hero.position.x,.95,hero.position.z);
+ slash.rotation.x=Math.PI/2;slash.rotation.z=hero.rotation.y;slash.scale.set(.72,comboStep===3?1.55:1.25,.72);
+ effects.push({o:slash,v:new THREE.Vector3(0,.65,0),life:.24,max:.24,flash:true});
+ if(t.length){hurtEnemy(t[0].e,damage);if(comboStep===3)burst(t[0].e.g.position,0xffd27a,18,4.2);
+  if(t[0].e.type==='boss')toast('Комбо '+comboStep+' · удар по Стражу!');
+ }else toast('Комбо '+comboStep+' · подойди ближе к противнику');
+}
+function whirlwind(){if(gamePaused||spinCD>0||state.mp<18)return;spinCD=6;state.mp-=18;let t=targets(5,false);t.forEach(o=>hurtEnemy(o.e,state.attack*1.35));toast('ВИХРЬ МЕЧА · '+t.length+' целей');hud()}
+function nova(){if(gamePaused||novaCD>0||state.mp<30)return;novaCD=10;state.mp-=30;let t=targets(8,false);t.forEach(o=>hurtEnemy(o.e,state.attack*2.15));burst(hero.position,0x42dfff,34,5.2);let ring=mesh(scene,new THREE.TorusGeometry(1,0.18,8,48),M.crystal,hero.position.x,.5,hero.position.z);ring.rotation.x=Math.PI/2;let start=performance.now();let anim=()=>{let p=Math.min(1,(performance.now()-start)/450);ring.scale.setScalar(1+p*7);ring.material=ring.material.clone();ring.material.transparent=true;ring.material.opacity=1-p;if(p<1)requestAnimationFrame(anim);else scene.remove(ring)};anim();toast('ВОЛНА КРИСТАЛЛА · '+t.length+' целей');hud()}
+function usePotion(){if(state.potions<=0){toast('Зелья закончились');return}if(state.hp>=state.maxHp){toast('Здоровье уже полное');return}state.potions--;state.hp=Math.min(state.maxHp,state.hp+55);toast('Выпито зелье здоровья');hud();save()}
+$('attack').onclick=attack;$('spin').onclick=whirlwind;$('nova').onclick=nova;$('potion').onclick=usePotion;$('block').onpointerdown=()=>block=true;$('block').onpointerup=$('block').onpointerleave=()=>block=false;$('dodge').onclick=()=>{if(dodge<=0&&!gamePaused){dodge=.85;invuln=.68;hero.position.addScaledVector(lastDir,2.4);burst(hero.position,0x9bdcff,12,2.1);toast('Уклонение · неуязвимость')}}; 
+// touch joystick and keyboard
+const joy=$('joy'),nub=$('nub');let joyOn=false,jx=0,jy=0;function joyMove(e){if(!joyOn)return;let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),l=Math.hypot(dx,dy),m=43;if(l>m){dx*=m/l;dy*=m/l}nub.style.left=(36+dx)+'px';nub.style.top=(36+dy)+'px';moveX=dx/m;moveZ=dy/m}function joyEnd(){joyOn=false;moveX=moveZ=0;nub.style.left='36px';nub.style.top='36px'}joy.addEventListener('pointerdown',e=>{joyOn=true;joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',joyMove);joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+let keys={};addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;
+ if(e.code==='Space')attack();if(k==='q')whirlwind();if(k==='e')nova();if(k==='shift')$('dodge').click();if(k==='f')block=true;
+ if(e.key==='Escape')toggleMenu()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==='f')block=false});
+function showModal(title,body){gamePaused=true;modalOpen=true;$('modalCard').innerHTML='<h2>'+title+'</h2>'+body+'<div class="row"><button class="actionBtn" id="closeModal">Закрыть</button></div>';$('modal').style.display='flex';$('closeModal').onclick=closeModal}
+function closeModal(){gamePaused=false;modalOpen=false;$('modal').style.display='none'}
+function inventory(){let items='<div class="grid"><div class="item"><b>⚔ '+state.weapon+'</b><p>Урон: +'+state.attack+'</p></div><div class="item"><b>🛡 '+state.armor+'</b><p>Защита: '+state.def+'</p></div><div class="item"><b>🧪 Зелья здоровья</b><p>Количество: '+state.potions+'</p><button class="actionBtn" onclick="document.getElementById(\'potion\').click()">Использовать</button></div><div class="item"><b>💎 Кристаллы</b><p>Осколки: '+state.inventory.filter(x=>x==='crystal').length+'</p></div></div><p>Золото: '+state.gold+'</p>';showModal('СУМКА И СНАРЯЖЕНИЕ',items)}
+function character(){showModal('ГЕРОЙ · УРОВЕНЬ '+state.level,'<div class="grid"><div class="item"><b>Атака</b><p>'+state.attack+'</p></div><div class="item"><b>Защита</b><p>'+state.def+'</p></div><div class="item"><b>Здоровье</b><p>'+state.maxHp+'</p></div><div class="item"><b>Энергия</b><p>'+state.maxMp+'</p></div></div><p>Каждый новый уровень повышает характеристики. Находи добычу и побеждай сильных противников.</p>')}
+function toggleMenu(){if(modalOpen){closeModal();return}showModal('ПАУЗА','<p>«Битва Героев: Кристалл Власти»</p><div class="row"><button class="actionBtn" id="saveBtn">Сохранить игру</button><button class="actionBtn" id="helpBtn">Управление</button></div><p>Исследуй лес, освободи руины и найди портал в подземелье.</p>');$('saveBtn').onclick=()=>{save();toast('Игра сохранена на устройстве')};$('helpBtn').onclick=()=>showModal('УПРАВЛЕНИЕ','<p>Джойстик — движение. МЕЧ — обычная атака. ЩИТ — уменьшает входящий урон. РЫВОК — быстрый уход с короткой неуязвимостью. ВИХРЬ — ближняя круговая атака. ВОЛНА — мощная атака по области. ЗЕЛЬЕ — восстановление здоровья.</p>')}
+$('invBtn').onclick=inventory;$('charBtn').onclick=character;$('menuBtn').onclick=toggleMenu;
+// enemy interaction / world objective
+let bossSpawned=false;function interactWorld(){if(state.kills>=8&&!bossSpawned&&hero.position.z<-48){bossSpawned=true;let e=enemy(0,-77,'boss');$('bossbar').style.display='block';$('bossName').textContent='СТРАЖ ДРЕВНИХ РУИН';toast('Появился Страж древних руин!');state.quests=1;hud()}if(hero.position.distanceTo(new THREE.Vector3(-27,0,8))<10){state.zone='ДЕРЕВНЯ СЕВЕРНОГО ВЕТРА';$('location').textContent=state.zone} else if(hero.position.z<-50){state.zone='ДРЕВНИЕ РУИНЫ';$('location').textContent=state.zone}else{$('location').textContent='ЗЕЛЁНЫЕ ПРЕДЕЛЫ'}}
+function updateLoot(dt){for(let l of loot){if(!l.alive)continue;l.g.rotation.y+=dt*1.5;l.g.position.y=.6+Math.sin(worldTime*3+l.g.position.x)*.12;if(l.g.position.distanceTo(hero.position)<2){l.alive=false;scene.remove(l.g);if(l.type==='gold'){state.gold+=15;toast('+15 золота')}else if(l.type==='potion'){state.potions++;toast('Найдено зелье здоровья')}else{state.inventory.push('crystal');toast('Найден осколок кристалла')}hud();save()}}}
+function updateEnemies(dt){for(let e of enemies){if(!e.alive)continue;let v=new THREE.Vector3().subVectors(hero.position,e.g.position),dist=v.length();e.cd-=dt;if(dist<24&&dist>1.55){v.normalize();e.g.position.addScaledVector(v,e.speed*dt);e.g.rotation.y=Math.atan2(v.x,v.z)}if(dist<2.15&&e.cd<=0&&e.windup<=0){
+ e.windup=e.type==='boss'?.62:e.type==='orc'?.48:.38;e.cd=e.type==='boss'?1.55:1.3;
+ const warning=mesh(scene,new THREE.TorusGeometry(e.type==='boss'?1.35:.85,.055,5,20),
+  new THREE.MeshBasicMaterial({color:0xff554b,transparent:true,opacity:.8}),e.g.position.x,.08,e.g.position.z);
+ warning.rotation.x=-Math.PI/2;effects.push({o:warning,v:new THREE.Vector3(0,.18,0),life:e.windup,max:e.windup,flash:true});
+}
+if(e.windup>0){e.windup-=dt;const duration=e.type==='boss'?.62:e.type==='orc'?.48:.38;
+ e.rig.arms[0].rotation.x=-1.25*Math.max(0,e.windup/duration);
+ if(e.windup<=0&&dist<2.55&&invuln<=0){let dmg=e.type==='boss'?18:e.type==='orc'?13:9;if(block)dmg*=.22;
+  state.hp-=Math.max(1,dmg-state.def*.2);burst(hero.position,block?0x75cfff:0xff6258,block?8:5,1.8);
+  if(block)toast('Блок щитом!');
+  if(state.hp<=0){state.hp=state.maxHp*.65;hero.position.set(0,0,0);state.gold=Math.max(0,state.gold-20);toast('Рыцарь пал и вернулся к деревне · потеряно 20 золота')}hud();
+ }}e.rig.phase+=dt*(dist<24?7:2);
+const swing=dist<24?Math.sin(e.rig.phase)*.42:Math.sin(e.rig.phase)*.07;
+e.rig.legs.forEach((p,i)=>p.rotation.x=(i===0?1:-1)*swing);
+e.rig.arms.forEach((p,i)=>p.rotation.x=(i===0?-1:1)*swing*.8);
+e.g.position.y=Math.sin(e.rig.phase*2)*.025;
+e.g.scale.setScalar(1+(e.hit>0?.035:0));
+e.hit=Math.max(0,e.hit-dt)}}
+
+// CHAPTER II: THE CRYSTAL CATACOMBS
+let dungeonGroup=null,dungeonWave=[],dungeonActive=false,dungeonDone=false,dungeonChest=null;
+let iceGroup=null,iceWave=[],iceActive=false,iceDone=false;
+state.iceStage=state.iceStage||0;
+function buildDungeon(){
+ if(dungeonGroup)return;
+ dungeonGroup=new THREE.Group();scene.add(dungeonGroup);dungeonGroup.position.set(82,0,-78);
+ const stone=mat(0x394653,.9),dark=mat(0x101b28),gold=mat(0xe4bd70,.45,.5);
+ const slab=mesh(dungeonGroup,new THREE.BoxGeometry(58,.8,58),stone,0,-.45,0);
+ for(let i=0;i<4;i++){let wall=mesh(dungeonGroup,new THREE.BoxGeometry(58,8,1.5),stone,i<2?0:(i===2?-29:29),3.5,i<2?(i===0?-29:29):0);if(i>=2)wall.rotation.y=Math.PI/2;}
+ for(let x of [-25,25])for(let z of [-25,25]){
+  mesh(dungeonGroup,new THREE.CylinderGeometry(.8,1.1,8,8),stone,x,4,z);
+  let flame=mesh(dungeonGroup,new THREE.SphereGeometry(.65,10,8),M.crystal,x,6.8,z);flame.userData.torch=true;
+  const light=new THREE.PointLight(0x48cfff,1.7,18);light.position.set(x,7,z);dungeonGroup.add(light);
+ }
+ for(let x=-20;x<=20;x+=10)for(let z=-20;z<=20;z+=10){
+  if(Math.abs(x)===20||Math.abs(z)===20)continue;
+  let p=mesh(dungeonGroup,new THREE.CylinderGeometry(.13,.13,.12,6),gold,x,.05,z);p.rotation.x=Math.PI/2;
+ }
+ let ring=mesh(dungeonGroup,new THREE.TorusGeometry(3,.22,10,36),M.crystal,0,2,-23);ring.rotation.x=Math.PI/2;
+ dungeonChest=new THREE.Group();dungeonGroup.add(dungeonChest);dungeonChest.position.set(0,0,20);
+ mesh(dungeonChest,new THREE.BoxGeometry(2.4,1.2,1.5),gold,0,.7,0);
+ mesh(dungeonChest,new THREE.BoxGeometry(2.5,.18,1.6),M.crystal,0,1.35,0);
+ mesh(dungeonChest,new THREE.OctahedronGeometry(.42),M.crystal,0,1.9,-.15);
+}
+function dungeonSpawnWave(n){
+ dungeonWave=[];
+ let count=n===1?5:n===2?7:1;
+ for(let i=0;i<count;i++){
+  let a=i/count*Math.PI*2,r=n===3?0:12+Math.random()*7;
+  let type=n===3?'boss':(n===2&&i%3===0?'orc':i%3===0?'orc':'skeleton');
+  let e=enemy(82+Math.cos(a)*r,-78+Math.sin(a)*r,type);
+  if(n===3){e.hp=e.max=1450;e.speed=1.85;}
+  dungeonWave.push(e);
+ }
+ state.dungeonStage=n;hud();
+ toast(n===1?'Катакомбы: первая волна!':n===2?'Вторая волна — орки и скелеты!':'Пробудился Хранитель Катакомб!');
+}
+function updateDungeon(){
+ buildDungeon();
+ if(!dungeonActive&&!dungeonDone&&state.quests===2&&hero.position.distanceTo(new THREE.Vector3(0,0,-66))<6){
+  dungeonActive=true;hero.position.set(82,0,-99);dungeonSpawnWave(1);state.zone='КРИСТАЛЬНЫЕ КАТАКОМБЫ';$('location').textContent=state.zone;
+  toast('Глава II открыта · Кристальные катакомбы');
+ }
+ if(!dungeonActive)return;
+ if(hero.position.distanceTo(new THREE.Vector3(82,0,-101))<4&&dungeonDone){
+  dungeonActive=false;hero.position.set(-12,0,-57);state.zone='ДРЕВНИЕ РУИНЫ';toast('Возвращение в древние руины · на западе мерцают ледяные врата');save();return;
+ }
+ if(dungeonWave.length&&dungeonWave.every(e=>!e.alive)){
+  dungeonWave=[];
+  if(state.dungeonStage===1)dungeonSpawnWave(2);
+  else if(state.dungeonStage===2)dungeonSpawnWave(3);
+  else if(state.dungeonStage===3){
+   dungeonDone=true;state.dungeonStage=4;state.gold+=500;state.attack+=8;state.maxHp+=40;state.hp=state.maxHp;
+   drop(82,-58,'crystal');drop(85,-58,'crystal');hud();save();
+   toast('Катакомбы очищены! +500 золота · сила +8 · реликвия найдена');
+   $('questText').textContent='Глава II завершена — вернитесь к порталу';
+  }
+ }
+ if(dungeonActive&&!dungeonDone){state.zone='КРИСТАЛЬНЫЕ КАТАКОМБЫ';$('location').textContent=state.zone}
+}
+
+function buildIceRealm(){
+ if(iceGroup)return;
+ iceGroup=new THREE.Group();scene.add(iceGroup);iceGroup.position.set(-82,0,-78);
+ const overworldGate=new THREE.Group();scene.add(overworldGate);overworldGate.position.set(-16,0,-57);
+ let og=mesh(overworldGate,new THREE.TorusGeometry(3.2,.28,10,36),mat(0x65dfff,.15,.4),0,3.4,0);og.rotation.x=Math.PI/2;
+ mesh(overworldGate,new THREE.OctahedronGeometry(1.05),mat(0x9beaff,.12,.3),0,3.4,0);
+ const ogLight=new THREE.PointLight(0x55cfff,2,18);ogLight.position.set(0,3,0);overworldGate.add(ogLight);
+ const iceMat=mat(0x9bd9e8,.22,.35),deep=mat(0x294b68,.35,.5),snow=mat(0xdcecf2,.85),glow=mat(0x55dfff,.12,.3);
+ mesh(iceGroup,new THREE.CylinderGeometry(34,36,1.1,8),snow,0,-.7,0);
+ mesh(iceGroup,new THREE.CylinderGeometry(30,31,.35,8),iceMat,0,-.05,0);
+ for(let i=0;i<8;i++){let a=i*Math.PI/4,x=Math.cos(a)*25,z=Math.sin(a)*25;
+  let shard=mesh(iceGroup,new THREE.ConeGeometry(2.2+Math.random()*1.5,8+Math.random()*7,5),i%2?iceMat:glow,x,4,z);shard.rotation.z=(Math.random()-.5)*.24;shard.rotation.x=(Math.random()-.5)*.2;
+  let light=new THREE.PointLight(0x6bdcff,1.2,16);light.position.set(x,5,z);iceGroup.add(light);
+ }
+ for(let i=0;i<12;i++){let a=i*Math.PI/6;let x=Math.cos(a)*17,z=Math.sin(a)*17;mesh(iceGroup,new THREE.CylinderGeometry(.25,.55,4,6),deep,x,2,z);}
+ // Frozen gate and ancient runes
+ let gate=mesh(iceGroup,new THREE.TorusGeometry(4,.35,10,40),glow,0,4,-25);gate.rotation.x=Math.PI/2;
+ mesh(iceGroup,new THREE.BoxGeometry(8,1,1.2),deep,0,.5,-25);
+ for(let i=-2;i<=2;i++){let rune=mesh(iceGroup,new THREE.OctahedronGeometry(.55),glow,i*2,1.8,-25);rune.userData.rune=true;}
+}
+function iceSpawnWave(n){
+ iceWave=[];let count=n===1?6:n===2?8:1;
+ for(let i=0;i<count;i++){
+  let a=i/count*Math.PI*2,r=n===3?0:13+Math.random()*7;
+  let type=n===3?'boss':(i%3===0?'orc':'skeleton');
+  let e=enemy(-82+Math.cos(a)*r,-78+Math.sin(a)*r,type);
+  if(n===3){e.hp=e.max=2600;e.speed=1.65;e.type='boss';
+   const frostWing=mat(0x75c9e8,.25,.35);
+   for(const side of [-1,1]){let wing=mesh(e.g,new THREE.ConeGeometry(1.35,4.2,5),frostWing,side*1.65,2.25,-.25);wing.rotation.z=side*-.85;wing.rotation.x=.25;let horn=mesh(e.g,new THREE.ConeGeometry(.28,1.5,6),frostWing,side*.48,3.55,-.15);horn.rotation.z=side*-.38;}
+   let tail=mesh(e.g,new THREE.ConeGeometry(.45,2.8,6),frostWing,0,.7,-1.7);tail.rotation.x=-Math.PI/2;
+  }
+  else {e.hp=e.max=(type==='orc'?150:82)+(n===2?35:0);}
+  // Frost-blue armour tint makes the northern creatures visually distinct.
+  e.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();o.material.color.lerp(new THREE.Color(0x75c9e8),.38);}});
+  iceWave.push(e);
+ }
+ state.iceStage=n;$('bossbar').style.display=n===3?'block':'none';if(n===3){$('bossName').textContent='ЛЕДЯНОЙ ДРАКОН';$('bossHp').style.width='100%';}
+ toast(n===1?'Ледяные земли: первая волна!':n===2?'Морозная буря усиливается!':'Пробудился Ледяной Дракон!');hud();
+}
+function updateIceRealm(){
+ buildIceRealm();
+ if(!iceActive&&!iceDone&&state.dungeonStage>=4&&hero.position.distanceTo(new THREE.Vector3(-16,0,-57))<8){
+  iceActive=true;hero.position.set(-82,0,-102);iceSpawnWave(1);state.zone='ЛЕДЯНЫЕ ЗЕМЛИ';$('location').textContent=state.zone;$('questTitle').textContent='ГЛАВА III · ЛЕДЯНОЕ ПРОКЛЯТИЕ';toast('Глава III открыта · Ледяные земли');
+ }
+ if(!iceActive)return;
+ if(hero.position.distanceTo(new THREE.Vector3(-82,0,-102))<4&&iceDone){iceActive=false;hero.position.set(-12,0,-57);state.zone='ДРЕВНИЕ РУИНЫ';$('bossbar').style.display='none';toast('Вы вернулись к древним руинам');save();return;}
+ if(iceWave.length&&iceWave.every(e=>!e.alive)){
+  iceWave=[];
+  if(state.iceStage===1)iceSpawnWave(2);
+  else if(state.iceStage===2)iceSpawnWave(3);
+  else if(state.iceStage===3){iceDone=true;state.iceStage=4;state.gold+=900;state.attack+=12;state.maxHp+=60;state.hp=state.maxHp;state.mp=state.maxMp;state.weapon='Клинок вечной зимы';state.armor='Ледяная броня';drop(-82,-58,'crystal');drop(-78,-58,'crystal');$('bossbar').style.display='none';$('questTitle').textContent='ГЛАВА III · ПРОЙДЕНА';$('questText').textContent='Ледяной дракон повержен — вернитесь к порталу';hud();save();toast('Ледяной дракон повержен! +900 золота · клинок вечной зимы');}
+ }
+ if(iceActive&&!iceDone){state.zone='ЛЕДЯНЫЕ ЗЕМЛИ';$('location').textContent=state.zone;if(state.iceStage===3&&iceWave[0])$('bossHp').style.width=100*Math.max(0,iceWave[0].hp)/iceWave[0].max+'%';}
+}
+
+let last=performance.now();function loop(now){requestAnimationFrame(loop);let dt=Math.min((now-last)/1000,.04);last=now;updateEffects(dt);if(!gamePaused){worldTime+=dt;
+const moving=Math.hypot(moveX+(keys.d?1:0)-(keys.a?1:0),moveZ+(keys.s?1:0)-(keys.w?1:0))>.08;
+const stride=moving?Math.sin(worldTime*11):Math.sin(worldTime*2)*.035;
+heroRig.legs.forEach((p,i)=>p.rotation.x=(i===0?1:-1)*stride*.65);
+heroRig.arms.forEach((p,i)=>p.rotation.x=(i===0?-1:1)*stride*.42);
+capeTail.rotation.x=Math.PI+Math.sin(worldTime*5)*.12+(moving?-.18:0);
+attackAnim=Math.max(0,attackAnim-dt);
+comboWindow=Math.max(0,comboWindow-dt);comboAnim=Math.max(0,comboAnim-dt);
+if(comboAnim>0){const k=comboAnim/.34;const pose=comboStep===1?-1.8:comboStep===2?1.55:-2.65;
+ heroRig.arms[1].rotation.x=pose*k;heroRig.arms[1].rotation.z=comboStep===2?-.7*k:.18*k;}
+attackCD=Math.max(0,attackCD-dt);spinCD=Math.max(0,spinCD-dt);novaCD=Math.max(0,novaCD-dt);dodge=Math.max(0,dodge-dt);invuln=Math.max(0,invuln-dt);state.mp=Math.min(state.maxMp,state.mp+dt*2.3);
+let ix=moveX+(keys.d?1:0)-(keys.a?1:0),iz=moveZ+(keys.s?1:0)-(keys.w?1:0),len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len}if(len>.08){hero.position.x+=ix*8*dt;hero.position.z+=iz*8*dt;lastDir.set(ix,0,iz).normalize();hero.rotation.y=Math.atan2(ix,iz)}
+hero.position.x=clamp(hero.position.x,-120,120);hero.position.z=clamp(hero.position.z,-120,120);
+updateEnemies(dt);updateLoot(dt);interactWorld();updateDungeon();updateIceRealm();if(Math.floor(worldTime)%8===0&&Math.abs(worldTime-Math.floor(worldTime))<dt)save();
+}
+let target=new THREE.Vector3(hero.position.x,0,hero.position.z),desired=new THREE.Vector3(hero.position.x+0,22,hero.position.z+26);camera.position.lerp(desired,.075);camera.lookAt(target);portal.rotation.z=Math.sin(now*.001)*.08;portalCore.material.opacity=.55+Math.sin(now*.002)*.2;
+renderer.render(scene,camera)}
+load();hud();toast('Исследуй мир. Победи 8 врагов, чтобы открыть путь к руинам.');requestAnimationFrame(loop);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script></body></html>
